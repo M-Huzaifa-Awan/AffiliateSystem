@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  phone         String?
+  password      String
+  referralCode  String   @unique
+  referredById  String?
+  referredBy    User?    @relation("Referrals", fields: [referredById], references: [id])
+  referrals     User[]   @relation("Referrals")
+  role          String   @default("user")
+  bundleId      String?
+  bundle        Bundle?  @relation(fields: [bundleId], references: [id])
+  totalPoints   Int      @default(0)
+  activePoints  Int      @default(0)
+  rank          String   @default("Consultant")
+  isActive      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orders        Order[]
+  @@map("users")
+}
+
+model Bundle {
+  id          String   @id @default(cuid())
+  name        String
+  price       Int
+  points      Int
+  description String
+  products    String
+  image       String?
+  createdAt   DateTime @default(now())
+
+  users       User[]
+  orders      Order[]
+  @@map("bundles")
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  bundleId  String
+  bundle    Bundle   @relation(fields: [bundleId], references: [id])
+  amount    Int
+  points    Int
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+
+  @@map("orders")
+}
